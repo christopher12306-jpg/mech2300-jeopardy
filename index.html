@@ -2381,16 +2381,26 @@ var qrcode = function() {
 <script>
 {
 let JOIN_URL="",QR="",CODE="";
-const VALUES=[100,200,300,400,500];
-const CATS=[
+const BOARDS=[
+ {name:"Game 1: Graphics Classics",values:[100,200,300,400,500],dd:"2-3",cats:[
  {n:"Sketchy Business",q:[["This relation forces two lines to meet at exactly 90°.","What is Perpendicular?"],["A sketch turns this color in SolidWorks once it is fully defined.","What is black?"],["Dashed sketch lines that help you lay out geometry but never become a feature.","What is construction geometry?"],["Mirror Entities flips sketch geometry across this kind of line.","What is a centerline?"],["In 1963, Ivan Sutherland wrote this light-pen program at MIT, the great-grandparent of every CAD sketch you've ever made.","What is Sketchpad?"]]},
  {n:"Feature Presentation",q:[["Spin a sketch around an axis and you get this feature.","What is Revolve?"],["Push a sketch into the part to remove material.","What is Extruded Cut?"],["Hollows out a solid, leaving walls of one uniform thickness.","What is Shell?"],["Drags a single profile along a path, like a pipe or a paper clip.","What is Sweep?"],["Delete a sketch and the extrude built on it goes too, because of this relationship.","What is parent/child?"]]},
  {n:"Mate Expectations",q:[["A part floating free in space has this many degrees of freedom.","What is 6?"],["The first component you insert into an assembly is automatically this.","What is Fixed?"],["After a Concentric mate between a pin and a hole, this many DOF are left.","What is 2? (slide along + spin about the axis)"],["This advanced mate centers a tab between the two faces of a slot.","What is a Width mate?"],["The CSWA asks you to report this X, Y, Z location after you build an assembly.","What is the center of mass?"]]},
  {n:"Drawn & Quartered",q:[["The file extension of a SolidWorks drawing.","What is .SLDDRW?"],["In third-angle projection, the Top view goes here relative to the Front view.","What is above it?"],["Circle a small region and this view shows it bigger, at a larger scale.","What is a Detail view?"],["This view cuts away just a local chunk of the part to show what's inside.","What is a Broken-out section?"],["This command pulls the dimensions you used in the part straight into the drawing.","What is Model Items?"]]},
  {n:"Totally Unfair",q:[["The name of the Wentworth athletics mascot.","What is the Leopard?"],["The year SolidWorks Corporation was founded.","What is 1993?"],["The year Dassault Systèmes bought SolidWorks.","What is 1997?"],["Before founding SolidWorks, Jon Hirschtick was a member of this famous (and very card-savvy) MIT group.","What is the MIT Blackjack Team?"],["This French mathematician invented descriptive geometry, the basis of orthographic views, and the French army kept it a military secret.","Who is Gaspard Monge?"]]}
+],
+  final:{cat:"Kitchenware of Computer Graphics",clue:"Modeled by Martin Newell in 1975, this everyday object became the most famous 3D test model in computer graphics history.",ans:"What is the Utah Teapot?"}},
+ {name:"Game 2: Double Jeopardy",values:[200,400,600,800,1000],dd:"1-3",cats:[
+ {n:"Plane & Simple",q:[["The three default planes in every new SolidWorks part.","What are Front, Top and Right?"],["Copies a feature in a straight line, a set number of times at a set spacing.","What is a Linear Pattern?"],["Copies a feature around an axis, like the bolt holes on a flange.","What is a Circular Pattern?"],["Makes a mirror-image copy of features across a plane.","What is Mirror?"],["Rounds a sharp edge with a radius. Its flat, angled cousin is the chamfer.","What is a Fillet?"]]},
+ {n:"Configuration Station",q:[["Turns a feature off without deleting it.","What is Suppress?"],["Lets one part file hold several versions, like a short bolt and a long bolt.","What are configurations?"],["The panel on the left that lists every feature in the order it was built.","What is the FeatureManager design tree?"],["Drag this bar up the tree to see the part as it was earlier in its history.","What is the rollback bar?"],["An Excel spreadsheet that drives many configurations at once.","What is a design table?"]]},
+ {n:"View From the Top",q:[["In third-angle projection, the Right view goes here relative to the Front view.","What is to the right of it?"],["The projection system used on ANSI drawings in the US. Europe's ISO drawings use first angle.","What is third-angle projection?"],["Slice the whole part with a plane and show the cut faces with hatching.","What is a Section view?"],["Edges you can't see from a view are drawn with this kind of line.","What is a dashed (hidden) line?"],["Three letters next to a dimension meaning it applies to every identical feature.","What is TYP (typical)?"]]},
+ {n:"Some Assembly Required",q:[["The file extension of a SolidWorks assembly.","What is .SLDASM?"],["This mate makes two flat faces touch and lie in the same plane.","What is Coincident?"],["This mate holds two faces a set gap apart.","What is a Distance mate?"],["An assembly placed inside another assembly.","What is a subassembly?"],["To let a subassembly's parts move inside the top-level assembly, set it to this.","What is flexible?"]]},
+ {n:"Totally Unfair II",q:[["SolidWorks' parent company, Dassault Systèmes, is based in this country.","What is France?"],["Before CAD, drafters slid this letter-shaped ruler along the edge of the drawing board.","What is a T-square?"],["SolidWorks Corporation was started in this US state.","What is Massachusetts?"],["The first version of AutoCAD came out in this year.","What is 1982?"],["Blueprints get their blue from the cyanotype process, invented in 1842 by this English scientist.","Who is Sir John Herschel?"]]}
+],
+  final:{cat:"Units Gone Wrong",clue:"In 1999 NASA lost this Mars spacecraft because one team's software used English units while another expected metric.",ans:"What is the Mars Climate Orbiter?"}}
 ];
-const DD="2-3";
-const FINAL={cat:"Kitchenware of Computer Graphics",clue:"Modeled by Martin Newell in 1975, this everyday object became the most famous 3D test model in computer graphics history.",ans:"What is the Utah Teapot?"};
+let VALUES,CATS,DD,FINAL;
+function useBoard(){const b=BOARDS[(S&&S.board)||0]||BOARDS[0];VALUES=b.values;CATS=b.cats;DD=b.dd;FINAL=b.final}
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2399,10 +2409,10 @@ const keyOf=n=>clean(n).toLowerCase();
 const money=n=>(n<0?"−$":"$")+Math.abs(n).toLocaleString();
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const clueOf=k=>{const[c,v]=k.split("-").map(Number);return{c,v,cat:CATS[c].n,val:VALUES[v],text:CATS[c].q[v][0],ans:CATS[c].q[v][1]}};
-const fresh=()=>({mode:"board",used:[],teams:{},control:null,clue:null,buzz:null,dd:null,fin:null,v:Date.now()});
+const clueOf=k=>{useBoard();const[c,v]=k.split("-").map(Number);return{c,v,cat:CATS[c].n,val:VALUES[v],text:CATS[c].q[v][0],ans:CATS[c].q[v][1]}};
+const fresh=()=>({board:0,gid:Math.random().toString(36).slice(2,8),mode:"board",used:[],teams:{},control:null,clue:null,buzz:null,dd:null,fin:null,v:Date.now()});
 
-let db=null,room=null,user=null,docRef=null,S=fresh(),isHost=false;
+let db=null,room=null,user=null,docRef=null,S=fresh(),isHost=false;useBoard();
 
 function modal(html){$("#modalIn").innerHTML=html;$("#modal").classList.toggle("hide",!html)}
 function scoreboard(meKey){
@@ -2424,13 +2434,14 @@ function onPeers(ch){
   let changed=false;
   for(const p of [...ch.joined,...ch.updated]){
     if(p.sameTab||p.kind!=="viewer")continue;const pr=p.presence||{};
+    if(pr.gid&&S.gid&&pr.gid!==S.gid)continue;
     const k=pr.team?keyOf(pr.team):null;if(!k)continue;
     if(!S.teams[k]){S.teams[k]={name:clean(pr.team),score:0};changed=true}
     if(S.mode==="clue"&&S.buzz&&S.buzz.open&&pr.buzz===S.buzz.round&&!S.buzz.queue.includes(k)&&!S.buzz.tried.includes(k)){
       S.buzz.queue.push(k);changed=true;if(S.buzz.queue.length===1||active()===k)beep();
     }
     if(S.mode==="dd"&&S.dd&&!S.dd.revealed&&S.dd.team===k&&pr.wager&&pr.wager.clue===S.clue){
-      const max=Math.max(S.teams[k].score,500),a=Math.round(Number(pr.wager.amt));
+      const max=Math.max(S.teams[k].score,VALUES[4]),a=Math.round(Number(pr.wager.amt));
       if(Number.isFinite(a)&&a>=5&&a<=max&&a!==S.dd.wager){S.dd.wager=a;changed=true}
     }
     if(S.mode==="final"&&S.fin&&pr.final&&pr.final.id===S.fin.id){
@@ -2446,17 +2457,17 @@ function onPeers(ch){
 function pick(k){
   if(S.used.includes(k))return;
   S.clue=k;S.reveal=false;
-  if(k===DD){S.mode="dd";S.dd={team:S.control,wager:null,revealed:false};S.buzz=null}
+  useBoard();if(k===DD){S.mode="dd";S.dd={team:S.control,wager:null,revealed:false};S.buzz=null}
   else{S.mode="clue";S.buzz={round:Date.now(),open:false,queue:[],tried:[]}}
   save();
 }
 function finishClue(){S.used.push(S.clue);S.mode="board";S.buzz=null;S.dd=null;S.reveal=false;save()}
 
-function renderHost(){
+function renderHost(){useBoard();
   const h=$("#host");if(!h)return;let main="";
   if(S.mode==="board"){
     main=`<div class="board">${CATS.map(c=>`<div class="cat">${esc(c.n)}</div>`).join("")}${VALUES.map((val,v)=>CATS.map((c,ci)=>{const k=ci+"-"+v,u=S.used.includes(k);return `<button class="tileb val${u?" used":""}" data-pick="${k}" ${u?"disabled aria-label='used'":""}>$${val}</button>`}).join("")).join("")}</div>
-    <div class="dock"><button class="btn" data-act="final">Final Jeopardy ▸</button><button class="btn sec" data-act="reset">↺ Reset board</button><span class="mut small">${S.control&&S.teams[S.control]?"In control: <b>"+esc(S.teams[S.control].name)+"</b>":"Click any tile to start."}</span></div>`;
+    <div class="dock"><button class="btn" data-act="final">Final Jeopardy ▸</button><span class="tag">${esc(BOARDS[S.board||0].name.toUpperCase())}</span><button class="btn sec" data-act="reset">↺ Reset board</button><span class="mut small">${S.control&&S.teams[S.control]?"In control: <b>"+esc(S.teams[S.control].name)+"</b>":"Click any tile to start."}</span></div>`;
   }else if(S.mode==="clue"){
     const c=clueOf(S.clue),b=S.buzz,a=active();
     main=`<div class="stage"><div class="tag">${esc(c.cat.toUpperCase())} · $${c.val}</div><div class="clue">${esc(c.text)}</div>
@@ -2472,7 +2483,7 @@ function renderHost(){
     const c=clueOf(S.clue),d=S.dd,t=d.team&&S.teams[d.team];
     main=`<div class="stage"><div class="tag">${esc(c.cat.toUpperCase())} · DAILY DOUBLE</div>
     ${d.revealed?`<div class="clue">${esc(c.text)}</div>`:`<div class="dd" style="align-self:center">DAILY<br>DOUBLE!</div>`}
-    <div>${S.reveal?`<div class="ans">${esc(c.ans)}</div>`:""}<div class="mut">${t?`<b style="color:#fff">${esc(t.name)}</b> wagers ${d.wager!=null?`<b class="ans" style="font-size:32px">${money(d.wager)}</b>`:"(waiting for wager from their phone, or type it)"} · max ${money(Math.max(t.score,500))}`:"Pick the team in control."}</div></div></div>
+    <div>${S.reveal?`<div class="ans">${esc(c.ans)}</div>`:""}<div class="mut">${t?`<b style="color:#fff">${esc(t.name)}</b> wagers ${d.wager!=null?`<b class="ans" style="font-size:32px">${money(d.wager)}</b>`:"(waiting for wager from their phone, or type it)"} · max ${money(Math.max(t.score,VALUES[4]))}`:"Pick the team in control."}</div></div></div>
     <div class="dock"><select id="ddTeam" style="min-height:44px;border-radius:10px;padding:0 8px" aria-label="Team in control"><option value="">Team in control…</option>${Object.entries(S.teams).map(([k,x])=>`<option value="${esc(k)}" ${k===d.team?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
     <input id="ddW" type="number" min="5" step="5" placeholder="Wager" style="width:120px" value="${d.wager??""}"><button class="btn sec" data-act="ddset">Set wager</button>
     ${!d.revealed?`<button class="btn" data-act="ddreveal" ${t&&d.wager!=null?"":"disabled"}>Show clue</button>`:`<button class="btn grn" data-act="ddright">✓ Correct</button><button class="btn red" data-act="ddwrong">✗ Wrong</button><button class="btn sec" data-act="reveal">${S.reveal?"Hide":"Show"} answer</button>`}</div>`;
@@ -2487,7 +2498,8 @@ function renderHost(){
     <div class="dock">${f.stage==="wager"?`<button class="btn" data-act="fclue">Show clue ▸</button>`:f.stage==="clue"?`<button class="btn" data-act="fjudge">Lock answers & reveal ▸</button>`:`<button class="btn sec" data-act="fboard">Back to board</button>`}</div>`;
   }
   h.innerHTML=`<div class="grid2"><div>${scoreboard()}${main}</div>
-  <aside class="side"><h2 style="margin:0;color:var(--gold);font-size:30px;font-style:italic">Join the game</h2>
+  <aside class="side"><label for="boardSel" class="small mut">Game board</label><select id="boardSel" style="width:100%;min-height:44px;border-radius:10px;padding:0 8px;margin:4px 0 14px;font:600 16px Barlow,sans-serif">${BOARDS.map((b,i)=>`<option value="${i}" ${i===(S.board||0)?"selected":""}>${esc(b.name)}</option>`).join("")}</select>
+  <h2 style="margin:0;color:var(--gold);font-size:30px;font-style:italic">Join the game</h2>
   ${QR?`<img src="${QR}" alt="QR code to join the game">`:""}<div style="text-align:center;font-family:'Barlow Condensed';font-weight:800;font-size:34px;letter-spacing:.12em;color:#fff">${esc(CODE)}</div><div class="url">${esc(JOIN_URL)}</div><div class="dock"><button class="btn" data-act="bigqr" style="font-size:16px">Show QR full screen</button></div>
   <p class="small" id="live">${room?"Waiting for devices…":"Not connected to the buzzer relay. Scores still work."}</p>
   <form id="addT" style="display:flex;gap:8px"><input id="tName" maxlength="24" placeholder="Add a team"><button class="btn sec" style="font-size:16px">Add</button></form>
@@ -2508,7 +2520,7 @@ function hostClick(e){
   if(a==="wrong"){const k=active();add(k,-c.val);S.buzz.tried.push(k);if(!active())S.buzz.open=false;save()}
   if(a==="reveal"){S.reveal=!S.reveal;save()}
   if(a==="done")finishClue();
-  if(a==="ddset"){const k=$("#ddTeam").value||null,w=Math.round(Number($("#ddW").value));S.dd.team=k;if(k&&Number.isFinite(w)&&w>=5)S.dd.wager=Math.min(w,Math.max(S.teams[k].score,500));save()}
+  if(a==="ddset"){const k=$("#ddTeam").value||null,w=Math.round(Number($("#ddW").value));S.dd.team=k;if(k&&Number.isFinite(w)&&w>=5)S.dd.wager=Math.min(w,Math.max(S.teams[k].score,VALUES[4]));save()}
   if(a==="ddreveal"){S.dd.revealed=true;save()}
   if(a==="ddright"||a==="ddwrong"){add(S.dd.team,a==="ddright"?S.dd.wager:-S.dd.wager);S.control=S.dd.team;finishClue()}
   if(a==="final"){S.mode="final";S.fin={id:Date.now(),stage:"wager",marks:{}};finIn={};S.reveal=false;save()}
@@ -2516,16 +2528,19 @@ function hostClick(e){
   if(a==="fjudge"){S.fin.stage="judge";save()}
   if(a==="fboard"){S.mode="board";save()}
   if(a==="bigqr")modal(`<div style="text-align:center"><img src="${QR}" alt="QR code to join" style="width:min(70vh,90vw);max-width:100%;background:#fff;border-radius:12px;padding:12px"><div style="font-family:'Barlow Condensed';font-weight:800;font-size:48px;letter-spacing:.12em">${esc(CODE)}</div><p class="url" style="font-size:16px">${esc(JOIN_URL)}</p><button class="btn" data-m="no">Close</button></div>`);
-  if(a==="reset")modal(`<h2 style="margin-top:0">Reset the board?</h2><p>All 25 tiles come back and Final Jeopardy restarts.</p><div class="dock"><button class="btn" data-m="board">Reset tiles, keep scores</button><button class="btn red" data-m="yes">Reset tiles and scores</button><button class="btn sec" data-m="no">Cancel</button></div>`);
-  if(a==="new")modal(`<h2 style="margin-top:0">Start a new game?</h2><p>All tiles come back and every team goes to $0. Team names stay.</p><div class="dock"><button class="btn red" data-m="yes">Clear everything</button><button class="btn sec" data-m="no">Cancel</button></div>`);
+  if(a==="reset")modal(`<h2 style="margin-top:0">Reset the board?</h2><p>All 25 tiles come back and Final Jeopardy restarts.</p><div class="dock"><button class="btn" data-m="board">Reset tiles, keep scores</button><button class="btn red" data-m="wipe">Reset tiles and scores</button><button class="btn sec" data-m="no">Cancel</button></div>`);
+  if(a==="new")modal(`<h2 style="margin-top:0">Start a new game?</h2><p>Clears the board, every score <b>and every team</b>. Phones go back to the join screen.</p><div class="dock"><button class="btn red" data-m="yes">Clear everything</button><button class="btn sec" data-m="no">Cancel</button></div>`);
 }
 function startHost(){
   $("#host").classList.remove("hide");
   $("#host").addEventListener("click",hostClick);
-  $("#host").addEventListener("change",e=>{if(e.target.id==="manual"&&e.target.value&&S.buzz){const k=e.target.value;S.buzz.queue=S.buzz.queue.filter(x=>x!==k);S.buzz.tried=S.buzz.tried.filter(x=>x!==k);const i=S.buzz.queue.findIndex(x=>!S.buzz.tried.includes(x));S.buzz.queue.splice(i<0?S.buzz.queue.length:i,0,k);save()}
+  $("#host").addEventListener("change",e=>{if(e.target.id==="boardSel"){const nb=Number(e.target.value);e.target.value=String(S.board||0);if(nb===(S.board||0))return;modal(`<h2 style="margin-top:0">Switch to ${esc(BOARDS[nb].name)}?</h2><p>The new board starts fresh. Teams stay joined.</p><div class="dock"><button class="btn" data-m="swk${nb}">Switch, keep scores</button><button class="btn red" data-m="swz${nb}">Switch, reset scores</button><button class="btn sec" data-m="no">Cancel</button></div>`);return}
+    if(e.target.id==="manual"&&e.target.value&&S.buzz){const k=e.target.value;S.buzz.queue=S.buzz.queue.filter(x=>x!==k);S.buzz.tried=S.buzz.tried.filter(x=>x!==k);const i=S.buzz.queue.findIndex(x=>!S.buzz.tried.includes(x));S.buzz.queue.splice(i<0?S.buzz.queue.length:i,0,k);save()}
     if(e.target.id==="ddTeam"&&S.dd){S.dd.team=e.target.value||null;S.dd.wager=null;save()}});
   $("#host").addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="addT"){const k=ensureTeam($("#tName").value);if(k)save()}});
-  $("#modal").addEventListener("click",e=>{const m=e.target.dataset.m;if(m==="yes"){const keep=Object.fromEntries(Object.entries(S.teams).map(([k,x])=>[k,{name:x.name,score:0}]));S=fresh();S.teams=keep;finIn={};modal("");save()}if(m==="board"){const keep=S.teams;S=fresh();S.teams=keep;finIn={};modal("");save()}if(m==="no")modal("")});
+  $("#modal").addEventListener("click",e=>{const m=e.target.dataset.m;if(m==="yes"){const b=S.board;S=fresh();S.board=b;S.hid=Math.random().toString(36).slice(2,8);finIn={};modal("");save()}
+    if(m==="wipe"){const b=S.board,keep=Object.fromEntries(Object.entries(S.teams).map(([k,x])=>[k,{name:x.name,score:0}]));const g=S.gid;S=fresh();S.gid=g;S.board=b;S.teams=keep;S.hid=Math.random().toString(36).slice(2,8);finIn={};modal("");save()}
+    if(m&&m.startsWith("sw")){const nb=Number(m.slice(3)),keepScores=m[2]==="k",g=S.gid,teams=Object.fromEntries(Object.entries(S.teams).map(([k,x])=>[k,{name:x.name,score:keepScores?x.score:0}]));S=fresh();S.gid=g;S.board=nb;S.teams=teams;S.hid=Math.random().toString(36).slice(2,8);finIn={};modal("");save()}if(m==="board"){const keep=S.teams,b=S.board,g=S.gid;S=fresh();S.gid=g;S.board=b;S.teams=keep;S.hid=Math.random().toString(36).slice(2,8);finIn={};modal("");save()}if(m==="no")modal("")});
   renderHost();
   if(room){room.onPeers(onPeers,()=>{const el=$("#live");if(el)el.textContent="Live connection lost. Scores still work."})}
 }
@@ -2533,7 +2548,7 @@ function startHost(){
 /* ================= PLAYER ================= */
 let myTeam=lsGet("jeop-team")||"",lockUntil=0,pressedRound=null,sentWager=null,finDraft={wager:"",answer:""};
 function pres(p){for(const k in p){if(p[k]===null)delete myPres[k];else myPres[k]=p[k]}sendPres()}
-function renderPlayer(){
+function renderPlayer(){useBoard();
   const P=$("#player"),mk=keyOf(myTeam);
   if(!myTeam){P.innerHTML=`<h1>JEOPARDY!</h1><form id="join" class="card"><label for="tn"><b>Team name</b></label><input id="tn" maxlength="24" autocomplete="off" placeholder="e.g. The Fully Defined"><button class="btn">Join game</button><p class="mut small">Teammates: type the exact same name.</p></form>${!room?`<p class="status mut">Connecting to the game…</p>`:""}`;return}
   let body="",st="";
@@ -2544,7 +2559,7 @@ function renderPlayer(){
     body=`<p class="tag" style="text-align:center;margin:0">${esc(c.cat.toUpperCase())} · $${c.val}</p><div class="status">${esc(st)}</div>
     <button id="bz" class="buzz${act===mk?" won":locked?" locked":""}${Date.now()<lockUntil?" lock2":""}" aria-label="Buzz">${act===mk?"GO!":"BUZZ"}</button><p class="mut small" style="text-align:center">Buzzing early locks you out for a quarter second, like the real show.</p>`;
   }else if(S.mode==="dd"&&S.dd){
-    const me=S.dd.team===mk,max=Math.max(S.teams[mk]?.score||0,500);
+    const me=S.dd.team===mk,max=Math.max(S.teams[mk]?.score||0,VALUES[4]);
     body=`<div class="dd" style="text-align:center;font-size:72px">DAILY<br>DOUBLE!</div>`+(me&&!S.dd.revealed?`<form id="ddf" class="card"><label for="ddw"><b>Your wager</b> (5 to ${money(max)})</label><input id="ddw" type="number" inputmode="numeric" min="5" max="${max}" step="5" value="${sentWager??""}"><button class="btn">${S.dd.wager!=null?"Update wager":"Lock in wager"}</button>${S.dd.wager!=null?`<p class="status" style="color:var(--grn)">Wager received: ${money(S.dd.wager)}</p>`:""}</form>`:`<p class="status">${S.dd.team?esc(S.teams[S.dd.team]?.name)+" is wagering"+(S.dd.revealed?" · clue is up":""):"Waiting…"}</p>`);
   }else if(S.mode==="final"&&S.fin){
     const max=Math.max(S.teams[mk]?.score||0,0),f=S.fin;
@@ -2560,10 +2575,10 @@ function startPlayer(){
     if(!b.open||Date.now()<lockUntil){lockUntil=Date.now()+250;renderPlayer();setTimeout(renderPlayer,260);return}
     pressedRound=b.round;pres({team:myTeam,buzz:b.round,t:Date.now()});try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}
     e.target.textContent="✓";});
-  P.addEventListener("click",e=>{if(e.target.id==="leave"){myTeam="";lsSet("jeop-team","");pres({team:null});renderPlayer()}});
+  P.addEventListener("click",e=>{if(e.target.id==="leave"){myTeam="";lsSet("jeop-team","");pres({team:null,gid:null});renderPlayer()}});
   P.addEventListener("input",e=>{if(e.target.id==="fw")finDraft.wager=e.target.value;if(e.target.id==="fa")finDraft.answer=e.target.value});
   P.addEventListener("submit",e=>{e.preventDefault();const id=e.target.id;
-    if(id==="join"){const n=clean($("#tn").value);if(!n)return;myTeam=n;lsSet("jeop-team",n);pres({team:n});renderPlayer()}
+    if(id==="join"){const n=clean($("#tn").value);if(!n)return;myTeam=n;lsSet("jeop-team",n);pres({team:n,gid:knownGid});lsSet("jeop-gid",knownGid||"");renderPlayer()}
     if(id==="ddf"){const w=Math.round(Number($("#ddw").value));if(!Number.isFinite(w))return;sentWager=w;pres({team:myTeam,wager:{clue:S.clue,amt:w}})}
     if(id==="ff"){const w=Math.round(Number(finDraft.wager));pres({team:myTeam,final:{id:S.fin.id,wager:Number.isFinite(w)?w:0,answer:finDraft.answer.slice(0,80)}});const ok=$("#fok");if(ok)ok.textContent="Sent ✓"}});
   renderPlayer();
@@ -2573,7 +2588,7 @@ function startPlayer(){
 const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 const PID=lsGet("jeop-pid")||(()=>{const p=Math.random().toString(36).slice(2,10);lsSet("jeop-pid",p);return p})();
 const baseUrl=location.href.split("#")[0];
-let client=null,topic="",myPres={},lastHid=null;
+let client=null,topic="",myPres={},lastHid=null,knownGid=null;
 function connectBroker(i){return new Promise((res,rej)=>{let c;try{c=mqtt.connect(BROKERS[i],{clientId:"jp_"+PID+"_"+Math.random().toString(36).slice(2,6),connectTimeout:7000,reconnectPeriod:2000,clean:true})}catch(e){return rej(e)}
   const t=setTimeout(()=>{try{c.end(true)}catch(_){}rej(new Error("timeout"))},8000);c.once("connect",()=>{clearTimeout(t);res(c)})})}
 const parseCode=raw=>{const m=String(raw||"").toUpperCase().replace(/[^A-Z0-9]/g,"").match(/^([A-Z]{4})([0-9]?)$/);return m?{code:m[1]+m[2],letters:m[1],b:Number(m[2]||0)}:null};
@@ -2608,9 +2623,12 @@ async function playerBoot(pc){
   client.subscribe(topic+"/state",{qos:1});
   client.on("message",(t,buf)=>{if(t!==topic+"/state")return;let d;try{d=JSON.parse(buf.toString())}catch(e){return}if(!d||!d.mode)return;
     const prevFin=S.fin&&S.fin.id;S=Object.assign(fresh(),d);if(S.fin&&S.fin.id!==prevFin)finDraft={wager:"",answer:""};
+    knownGid=d.gid||null;
+    if(myPres.gid&&d.gid&&myPres.gid!==d.gid){myTeam="";lsSet("jeop-team","");lsSet("jeop-gid","");myPres={};sendPres()}
+    if(myTeam&&!myPres.gid&&d.gid){myPres.gid=d.gid;lsSet("jeop-gid",d.gid)}
     if(d.hid!==lastHid){lastHid=d.hid;if(myTeam)sendPres()}
     const ae=document.activeElement;if(ae&&ae.tagName==="INPUT"&&S.mode!=="clue")return;renderPlayer()});
-  if(myTeam)room.presence({team:myTeam});renderPlayer();
+  if(myTeam)room.presence({team:myTeam,gid:lsGet("jeop-gid")||null});renderPlayer();
 }
 function askCode(msg){$("#boot").innerHTML=`<div class="phone"><h1>JEOPARDY!</h1><form id="codeF" class="card"><label for="gc"><b>Game code</b></label><input id="gc" maxlength="6" autocomplete="off" style="text-transform:uppercase;font-size:24px;letter-spacing:.1em" placeholder="ABCD"><button class="btn">Join</button>${msg?`<p class="status" style="color:var(--red)">${esc(msg)}</p>`:""}<p class="mut small">Professor: <a href="#host" style="color:var(--gold)">open the host board</a></p></form></div>`;
   $("#codeF").addEventListener("submit",e=>{e.preventDefault();const pc=parseCode($("#gc").value);if(!pc)return askCode("Codes are 4 letters, like QZKM.");history.replaceState(null,"","#"+pc.code);playerBoot(pc)})}
